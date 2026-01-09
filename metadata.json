@@ -1,0 +1,8 @@
+{
+  "name": "Absensi Digital Universitas YPIB Majalengka",
+  "description": "Sistem absensi karyawan cerdas berbasis cloud untuk Universitas YPIB Majalengka, dilengkapi dengan verifikasi lokasi, foto, dan asisten AI.",
+  "requestFramePermissions": [
+    "camera",
+    "geolocation"
+  ]
+}
