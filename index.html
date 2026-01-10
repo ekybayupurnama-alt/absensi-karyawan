@@ -7,140 +7,20 @@
     <title>YPIB Digital Presence</title>
     <script src="https://cdn.tailwindcss.com"></script>
     <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
-    <style>
-        :root {
-            --ypib-blue: #1e40af;
-            --ypib-yellow: #facc15;
-            --ypib-bg: #f8fafc;
-        }
-        
-        body {
-            font-family: 'Plus Jakarta Sans', sans-serif;
-            background-color: var(--ypib-bg);
-            margin: 0;
-            overflow-x: hidden;
-            -webkit-tap-highlight-color: transparent;
-            scroll-behavior: smooth;
-        }
-        
-        @keyframes mesh-gradient {
-            0% { background-position: 0% 50%; }
-            50% { background-position: 100% 50%; }
-            100% { background-position: 0% 50%; }
-        }
-
-        .bg-dynamic-mesh {
-            /* Palet warna gradasi "Morning Mist" yang lebih cerah dan lembut */
-            background: linear-gradient(-45deg, #e2e8f0, #a5b4fc, #bae6fd, #60a5fa);
-            background-size: 400% 400%;
-            animation: mesh-gradient 20s ease-in-out infinite;
-            will-change: background-position;
-        }
-
-        .glass-panel {
-            background: rgba(255, 255, 255, 0.7);
-            backdrop-filter: blur(20px) saturate(180%);
-            -webkit-backdrop-filter: blur(20px) saturate(180%);
-            border: 1px solid rgba(255, 255, 255, 0.3);
-            box-shadow: 0 8px 32px 0 rgba(31, 38, 135, 0.05);
-        }
-
-        .no-scrollbar::-webkit-scrollbar { display: none; }
-        .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
-
-        .active-nav-item {
-            position: relative;
-            color: var(--ypib-blue);
-        }
-        
-        .active-nav-item::after {
-            content: '';
-            position: absolute;
-            bottom: -6px;
-            left: 50%;
-            transform: translateX(-50%);
-            width: 12px;
-            height: 3px;
-            background: var(--ypib-blue);
-            border-radius: 99px;
-            animation: expand 0.3s ease-out;
-        }
-
-        @keyframes expand {
-            from { width: 0; opacity: 0; }
-            to { width: 12px; opacity: 1; }
-        }
-
-        @keyframes float {
-            0%, 100% { transform: translateY(0); }
-            50% { transform: translateY(-8px); }
-        }
-        .animate-soft-float { animation: float 5s ease-in-out infinite; }
-
-        .card-hover {
-            transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
-        }
-        .card-hover:hover {
-            transform: translateY(-6px) scale(1.02);
-            box-shadow: 0 20px 25px -5px rgb(0 0 0 / 0.1), 0 8px 10px -6px rgb(0 0 0 / 0.1);
-        }
-        
-        input, select, textarea {
-            transition: all 0.3s ease;
-        }
-
-        /* --- NEW ANIMATION SYSTEM --- */
-        @keyframes enter {
-            from {
-                opacity: var(--enter-opacity, 1);
-                transform: translate3d(var(--enter-translate-x, 0), var(--enter-translate-y, 0), 0) scale3d(var(--enter-scale, 1), var(--enter-scale, 1), var(--enter-scale, 1)) rotate(var(--enter-rotate, 0));
-            }
-        }
-
-        @keyframes shake {
-          10%, 90% { transform: translate3d(-1px, 0, 0); }
-          20%, 80% { transform: translate3d(2px, 0, 0); }
-          30%, 50%, 70% { transform: translate3d(-4px, 0, 0); }
-          40%, 60% { transform: translate3d(4px, 0, 0); }
-        }
-        
-        .animate-in {
-            animation-name: enter;
-            animation-fill-mode: forwards;
-            animation-duration: 150ms;
-            --enter-opacity: 0;
-            --enter-scale: 1;
-            --enter-rotate: 0;
-            --enter-translate-x: 0;
-            --enter-translate-y: 0;
-        }
-
-        .fade-in { --enter-opacity: 1; }
-        .zoom-in-95 { --enter-scale: .95; }
-        .slide-in-from-top-4 { --enter-translate-y: -1rem; }
-        .slide-in-from-bottom-4 { --enter-translate-y: 1rem; }
-        .slide-in-from-bottom-6 { --enter-translate-y: 1.5rem; }
-        .slide-in-from-bottom-10 { --enter-translate-y: 2.5rem; }
-        
-        .shake { animation: shake 0.6s cubic-bezier(.36,.07,.19,.97) both; }
-
-        .duration-300 { animation-duration: 300ms; }
-        .duration-500 { animation-duration: 500ms; }
-        .duration-700 { animation-duration: 700ms; }
-    </style>
-<script type="importmap">
-{
-  "imports": {
-    "@google/genai": "https://esm.sh/@google/genai@^1.34.0",
-    "recharts": "https://esm.sh/recharts@^3.6.0",
-    "react-router-dom": "https://esm.sh/react-router-dom@^7.11.0",
-    "react/": "https://esm.sh/react@^19.2.3/",
-    "react": "https://esm.sh/react@^19.2.3",
-    "react-dom/": "https://esm.sh/react-dom@^19.2.3/",
-    "lucide-react": "https://esm.sh/lucide-react@^0.562.0"
-  }
-}
-</script>
+    <link rel="stylesheet" href="index.css">
+    <script type="importmap">
+    {
+      "imports": {
+        "@google/genai": "https://esm.sh/@google/genai@^1.34.0",
+        "recharts": "https://esm.sh/recharts@^3.6.0",
+        "react-router-dom": "https://esm.sh/react-router-dom@^7.11.0",
+        "react/": "https://esm.sh/react@^19.2.3/",
+        "react": "https://esm.sh/react@^19.2.3",
+        "react-dom/": "https://esm.sh/react-dom@^19.2.3/",
+        "lucide-react": "https://esm.sh/lucide-react@^0.562.0"
+      }
+    }
+    </script>
 </head>
 <body class="bg-slate-50 overflow-x-hidden">
     <div id="root"></div>

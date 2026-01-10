@@ -72,6 +72,7 @@ export interface LeaveRequestData {
   TTD_Karyawan?: string;
   TTD_Atasan?: string;
   Waktu_Approval?: string;
+  keterangan_admin?: string; // Alasan penolakan atau catatan
 }
 
 export type AttendanceStatus = 
@@ -103,4 +104,15 @@ export interface AttendanceRecord {
   Status_Approval?: LeaveStatus;
   TTD_Atasan?: string;
   Waktu_Approval?: string;
+  keterangan_admin?: string; // Alasan penolakan atau catatan
+}
+
+export interface AuditLog {
+  id: string;
+  adminId: string;
+  adminName: string;
+  action: string;
+  details: string;
+  timestamp: string;
+  module: string;
 }

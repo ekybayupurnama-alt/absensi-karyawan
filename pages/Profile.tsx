@@ -4,7 +4,8 @@ import {
   Mail, Phone, Briefcase, Calendar, Shield, Edit2, BadgeCheck, 
   RefreshCcw, FileCheck, FileWarning, Upload, AlertCircle, 
   Loader2, CheckCircle, Save, X, UserCircle, Clock, 
-  ChevronRight, Info, Check, AlertTriangle, Lock, Camera
+  ChevronRight, Info, Check, AlertTriangle, Lock, Camera,
+  History, CalendarDays, XCircle, LogOut
 } from 'lucide-react';
 import { User, LeaveRequestData, LeaveStatus, UserRole } from '../types';
 import { syncToCloud } from '../services/sheetService';
@@ -13,12 +14,13 @@ import { Link } from 'react-router-dom';
 interface ProfileProps {
   user: User;
   onUpdateUser: (updatedUser: User) => void;
+  onLogout: () => void;
 }
 
-const Profile: React.FC<ProfileProps> = ({ user, onUpdateUser }) => {
+const Profile: React.FC<ProfileProps> = ({ user, onUpdateUser, onLogout }) => {
   const [isEditModalOpen, setIsEditModalOpen] = useState(false);
   const [isPasswordModalOpen, setIsPasswordModalOpen] = useState(false);
-  const [latestRequest, setLatestRequest] = useState<LeaveRequestData | null>(null);
+  const [myRequests, setMyRequests] = useState<LeaveRequestData[]>([]);
   const [toast, setToast] = useState<{ message: string, type: 'success' | 'error' | 'info' } | null>(null);
   const fileInputRef = useRef<HTMLInputElement>(null);
   const [isUploadingPhoto, setIsUploadingPhoto] = useState(false);
@@ -45,12 +47,12 @@ const Profile: React.FC<ProfileProps> = ({ user, onUpdateUser }) => {
     try {
       const allStr = localStorage.getItem('ypib_all_leave_requests');
       const all = allStr ? JSON.parse(allStr) : [];
-      const myRequests = all.filter((r: LeaveRequestData) => r.userId === safeUser.id);
-      if (myRequests.length > 0) {
-        setLatestRequest(myRequests.sort((a: any, b: any) => b.id.localeCompare(a.id))[0]);
-      }
+      const filtered = all.filter((r: LeaveRequestData) => r.userId === safeUser.id);
+      setMyRequests(filtered.sort((a: any, b: any) => b.id.localeCompare(a.id)));
     } catch(e) { console.error("Gagal memuat riwayat pengajuan:", e); }
   }, [safeUser.id]);
+
+  const latestRequest = useMemo(() => myRequests[0] || null, [myRequests]);
 
   const showToast = (message: string, type: 'success' | 'error' | 'info' = 'info') => {
     setToast({ message, type });
@@ -184,7 +186,7 @@ const Profile: React.FC<ProfileProps> = ({ user, onUpdateUser }) => {
   };
 
   return (
-    <div className="max-w-5xl mx-auto space-y-10 animate-in fade-in slide-in-from-bottom-6 duration-700 pb-20 relative">
+    <div className="max-w-5xl mx-auto space-y-10 animate-in fade-in slide-in-from-bottom-6 duration-700 pb-24 relative">
       {toast && (
         <div className={`fixed top-24 right-6 z-[200] w-full max-w-sm p-5 rounded-2xl border shadow-2xl flex items-start gap-4 animate-in slide-in-from-top-4 ${
           toast.type === 'error' ? 'bg-rose-50 border-rose-200 text-rose-700' : 
@@ -244,65 +246,87 @@ const Profile: React.FC<ProfileProps> = ({ user, onUpdateUser }) => {
       </div>
 
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-12">
-        <div className="lg:col-span-12 space-y-10">
-          <div className="bg-white p-12 rounded-[3.5rem] border border-slate-100 shadow-xl space-y-10">
-            <div className="space-y-10">
-              <h3 className="font-black text-slate-900 text-[10px] lg:text-xs uppercase tracking-[0.3em] flex items-center gap-4">
-                <Shield size={20} className="text-blue-600" /> Data Kepegawaian Utama
-              </h3>
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-12">
-                <ProfileInfoRow icon={<Mail />} label="Email" value={safeUser.email || 'Belum diatur'} />
-                <ProfileInfoRow icon={<Phone />} label="Handphone" value={safeUser.phone || 'Belum diatur'} />
-                <ProfileInfoRow icon={<Shield />} label="NIP / ID" value={safeUser.id} />
-                <ProfileInfoRow icon={<Calendar />} label="Status" value="AKTIF / TETAP" />
-              </div>
+        <div className="lg:col-span-12 space-y-12">
+          {/* Section: Main Info */}
+          <div className="bg-white p-10 lg:p-14 rounded-[3.5rem] border border-slate-100 shadow-xl space-y-10">
+            <h3 className="font-black text-slate-900 text-[10px] lg:text-xs uppercase tracking-[0.3em] flex items-center gap-4">
+              <Shield size={20} className="text-blue-600" /> Data Kepegawaian Utama
+            </h3>
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-10 lg:gap-14">
+              <ProfileInfoRow icon={<Mail />} label="Email" value={safeUser.email || 'Belum diatur'} />
+              <ProfileInfoRow icon={<Phone />} label="Handphone" value={safeUser.phone || 'Belum diatur'} />
+              <ProfileInfoRow icon={<Shield />} label="NIP / ID" value={safeUser.id} />
+              <ProfileInfoRow icon={<Calendar />} label="Status Kepegawaian" value="AKTIF / TETAP" />
             </div>
 
-            <div className="pt-10 border-t border-slate-50 space-y-6">
-              <h3 className="font-black text-slate-900 text-[10px] uppercase tracking-[0.3em] flex items-center gap-4">
-                <Clock size={18} className="text-blue-600" /> Status Birokrasi Terakhir
+            <div className="pt-8 border-t border-slate-100">
+               <button 
+                onClick={onLogout}
+                className="w-full md:w-fit px-10 py-5 bg-rose-50 text-rose-600 border-2 border-rose-100 rounded-3xl font-black text-xs uppercase tracking-widest hover:bg-rose-600 hover:text-white transition-all flex items-center justify-center gap-3 shadow-sm active:scale-95"
+               >
+                 <LogOut size={18} /> Keluar dari Sistem
+               </button>
+            </div>
+          </div>
+
+          {/* Section: Leave History */}
+          <div className="bg-white p-10 lg:p-14 rounded-[3.5rem] border border-slate-100 shadow-xl space-y-10">
+            <div className="flex items-center justify-between">
+              <h3 className="font-black text-slate-900 text-[10px] lg:text-xs uppercase tracking-[0.3em] flex items-center gap-4">
+                <History size={20} className="text-blue-600" /> Riwayat Pengajuan Cuti & Izin
               </h3>
-              
-              {latestRequest ? (
-                <div className={`p-6 rounded-3xl border transition-all flex flex-col md:flex-row items-start md:items-center justify-between gap-4 ${
-                  latestRequest.status === LeaveStatus.APPROVED ? 'bg-emerald-50 border-emerald-100' :
-                  latestRequest.status === LeaveStatus.REJECTED ? 'bg-rose-50 border-rose-100' :
-                  'bg-amber-50 border-amber-100'
-                }`}>
-                  <div className="flex items-center gap-4">
-                    <div className={`w-12 h-12 rounded-2xl flex items-center justify-center shadow-sm ${
-                      latestRequest.status === LeaveStatus.APPROVED ? 'bg-emerald-500 text-white' :
-                      latestRequest.status === LeaveStatus.REJECTED ? 'bg-rose-500 text-white' :
-                      'bg-amber-500 text-white'
-                    }`}>
-                      {latestRequest.status === LeaveStatus.APPROVED ? <Check size={24} /> : 
-                       latestRequest.status === LeaveStatus.REJECTED ? <X size={24} /> : 
-                       <Clock size={24} />}
-                    </div>
-                    <div>
-                      <p className="text-[10px] font-black text-slate-400 uppercase tracking-widest leading-none mb-1">
-                        {latestRequest.type} ({latestRequest.totalDays} Hari)
-                      </p>
-                      <h4 className={`text-sm font-black tracking-tight ${
-                        latestRequest.status === LeaveStatus.APPROVED ? 'text-emerald-700' :
-                        latestRequest.status === LeaveStatus.REJECTED ? 'text-rose-700' :
-                        'text-amber-700'
+              <Link to="/leave" className="text-[10px] font-black text-blue-600 uppercase tracking-widest flex items-center gap-2 hover:underline">
+                Buat Pengajuan Baru <ChevronRight size={14} />
+              </Link>
+            </div>
+            
+            <div className="space-y-4">
+              {myRequests.length > 0 ? (
+                myRequests.map((req, i) => (
+                  <div key={req.id} className="group p-6 rounded-3xl border border-slate-100 bg-slate-50/30 hover:bg-white hover:shadow-xl hover:border-blue-100 transition-all flex flex-col md:flex-row items-start md:items-center justify-between gap-6">
+                    <div className="flex items-center gap-5">
+                      <div className={`w-14 h-14 rounded-2xl flex items-center justify-center shadow-sm shrink-0 ${
+                        req.status === LeaveStatus.APPROVED ? 'bg-emerald-100 text-emerald-600' :
+                        req.status === LeaveStatus.REJECTED ? 'bg-rose-100 text-rose-600' :
+                        'bg-amber-100 text-amber-600'
                       }`}>
-                        {latestRequest.status === LeaveStatus.APPROVED ? `Disetujui untuk ${latestRequest.totalDays} hari` :
-                         latestRequest.status === LeaveStatus.REJECTED ? 'Ditolak (Silakan cek alasan HRD)' :
-                         'Menunggu persetujuan birokrasi'}
-                      </h4>
-                      <p className="text-[9px] text-slate-400 font-bold mt-1 uppercase tracking-widest">{latestRequest.submittedAt}</p>
+                        {req.status === LeaveStatus.APPROVED ? <CheckCircle size={28} /> : 
+                         req.status === LeaveStatus.REJECTED ? <XCircle size={28} /> : 
+                         <Clock size={28} />}
+                      </div>
+                      <div className="min-w-0">
+                        <div className="flex items-center gap-2 mb-1">
+                          <span className="text-[10px] font-black text-slate-400 uppercase tracking-widest">{req.type}</span>
+                          <span className="w-1 h-1 bg-slate-300 rounded-full"></span>
+                          <span className="text-[10px] font-black text-blue-600 uppercase tracking-widest">{req.totalDays} Hari</span>
+                        </div>
+                        <h4 className="text-xs font-black text-slate-900 tracking-tight group-hover:text-blue-600 transition-colors">
+                          {new Date(req.startDate).toLocaleString('id-ID', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' })} — 
+                          {new Date(req.endDate).toLocaleString('id-ID', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit', year: 'numeric' })}
+                        </h4>
+                        <p className="text-[11px] text-slate-500 font-medium italic line-clamp-1 mt-1">"{req.reason}"</p>
+                      </div>
+                    </div>
+                    
+                    <div className="flex items-center gap-3 w-full md:w-auto">
+                      <div className={`flex-1 md:flex-initial px-6 py-3 rounded-2xl text-[9px] font-black uppercase tracking-widest border text-center ${
+                        req.status === LeaveStatus.APPROVED ? 'bg-emerald-50 text-emerald-700 border-emerald-100' :
+                        req.status === LeaveStatus.REJECTED ? 'bg-rose-50 text-rose-700 border-rose-100' :
+                        'bg-amber-50 text-amber-700 border-amber-100'
+                      }`}>
+                        {req.status === LeaveStatus.APPROVED ? 'Disetujui' : 
+                         req.status === LeaveStatus.REJECTED ? 'Ditolak' : 
+                         'Menunggu Validasi'}
+                      </div>
+                      <span className="text-[8px] font-bold text-slate-300 uppercase tracking-tighter whitespace-nowrap">Diajukan: {req.submittedAt}</span>
                     </div>
                   </div>
-                  <Link to="/leave" className="bg-white/50 backdrop-blur px-4 py-2 rounded-xl text-[9px] font-black text-slate-900 uppercase tracking-widest border border-slate-200 hover:bg-white transition-all flex items-center gap-2">
-                    Detail Riwayat <ChevronRight size={14} />
-                  </Link>
-                </div>
+                ))
               ) : (
-                <div className="p-8 bg-slate-50 rounded-3xl border border-slate-100 flex flex-col items-center justify-center text-center">
-                  <div className="w-10 h-10 bg-white rounded-xl flex items-center justify-center text-slate-300 mb-3 shadow-sm border border-slate-50"><Info size={20} /></div>
-                  <p className="text-[10px] font-black text-slate-400 uppercase tracking-widest">Belum ada pengajuan cuti atau izin tercatat.</p>
+                <div className="py-20 flex flex-col items-center justify-center text-center bg-slate-50/50 rounded-[3rem] border border-dashed border-slate-200">
+                  <div className="w-16 h-16 bg-white rounded-2xl flex items-center justify-center text-slate-200 mb-6 shadow-sm"><History size={32} /></div>
+                  <h4 className="text-lg font-black text-slate-400">Belum Ada Riwayat</h4>
+                  <p className="text-xs text-slate-400 font-bold mt-2 uppercase tracking-widest">Semua pengajuan cuti Anda akan tampil di sini.</p>
                 </div>
               )}
             </div>
@@ -311,7 +335,7 @@ const Profile: React.FC<ProfileProps> = ({ user, onUpdateUser }) => {
       </div>
 
       {isEditModalOpen && (
-        <div className="fixed inset-0 z-[100] flex items-center justify-center p-6 bg-slate-900/60 backdrop-blur-md animate-in fade-in duration-300">
+        <div className="fixed inset-0 z-[500] flex items-center justify-center p-6 bg-slate-900/60 backdrop-blur-md animate-in fade-in duration-300">
            <div className="bg-white w-full max-w-lg rounded-[3rem] p-10 shadow-2xl animate-in zoom-in-95">
               <div className="flex justify-between items-center mb-10">
                  <h3 className="text-2xl font-black text-slate-900 tracking-tighter">Sunting Profil</h3>
@@ -336,7 +360,7 @@ const Profile: React.FC<ProfileProps> = ({ user, onUpdateUser }) => {
         </div>
       )}
       {isPasswordModalOpen && (
-        <div className="fixed inset-0 z-[100] flex items-center justify-center p-6 bg-slate-900/60 backdrop-blur-md animate-in fade-in duration-300">
+        <div className="fixed inset-0 z-[500] flex items-center justify-center p-6 bg-slate-900/60 backdrop-blur-md animate-in fade-in duration-300">
            <div className="bg-white w-full max-w-lg rounded-[3rem] p-10 shadow-2xl animate-in zoom-in-95">
               <div className="flex justify-between items-center mb-10">
                  <h3 className="text-2xl font-black text-slate-900 tracking-tighter">Ubah Kata Sandi</h3>
@@ -371,11 +395,11 @@ const Profile: React.FC<ProfileProps> = ({ user, onUpdateUser }) => {
 };
 
 const ProfileInfoRow = ({ icon, label, value }: any) => (
-  <div className="flex gap-5 group">
-    <div className="w-12 h-12 bg-slate-50 text-slate-400 rounded-2xl flex items-center justify-center group-hover:bg-blue-600 group-hover:text-white transition-all shadow-sm">
-      {React.cloneElement(icon as React.ReactElement<any>, { size: 20 })}
+  <div className="flex gap-6 group">
+    <div className="w-14 h-14 bg-slate-50 text-slate-400 rounded-2xl flex items-center justify-center group-hover:bg-blue-600 group-hover:text-white transition-all shadow-sm">
+      {React.cloneElement(icon as React.ReactElement<any>, { size: 24 })}
     </div>
-    <div>
+    <div className="flex flex-col justify-center">
       <p className="text-[9px] font-black text-slate-400 uppercase tracking-widest mb-1">{label}</p>
       <p className="text-sm font-black text-slate-800 tracking-tight">{value}</p>
     </div>
