@@ -1,51 +1,72 @@
 
-// src/services/api.ts
+import { LeaveRequestData, User, PerformanceRecord, Announcement } from '../types';
 
-const API_URL = "https://script.google.com/macros/s/AKfycby8ajmNP40NzTn7UggshZVZJ-7CPV1oHhL_X7u3Fi28KXrzhw_PslepjBD4CsTpr";
+const API_URL = "https://script.google.com/macros/s/AKfycbw5CGKp0oXchuotXq4Gwht8IJRo02WhrrdOhBN2zuWS15Bcc8S5UcFIlLe7Mda5AU2Pw/exec";
+
+const postRequest = async (body: any) => {
+  try {
+    const response = await fetch(API_URL, {
+      method: "POST",
+      headers: {
+        "Content-Type": "text/plain;charset=utf-8",
+      },
+      body: JSON.stringify(body)
+    });
+
+    if (!response.ok) {
+        throw new Error(`HTTP Error: ${response.status}`);
+    }
+
+    const text = await response.text();
+    if (!text) return { status: "SUCCESS", data: {} };
+    
+    try {
+      return JSON.parse(text);
+    } catch (e) {
+      console.error("Malformed JSON:", text);
+      return { status: "ERROR", message: "Respons server tidak valid." };
+    }
+  } catch (error: any) {
+    console.error("API Connection Error:", error.message);
+    return { 
+      status: "ERROR", 
+      message: "Gagal terhubung ke server YPIB Cloud."
+    };
+  }
+};
 
 export const apiService = {
-  // Fungsi Login
   login: async (email: string, password: string) => {
-    try {
-      const response = await fetch(API_URL, {
-        method: "POST",
-        body: JSON.stringify({ action: "LOGIN", email, password })
-      });
-      return await response.json();
-    } catch (error) {
-      console.error("Login Error", error);
-      return null;
-    }
+    return postRequest({ action: "LOGIN", email, password });
   },
-
-  // Fungsi Kirim Absen
   recordAttendance: async (attendanceData: any) => {
-    // Pastikan data gambar (base64) tidak terlalu panjang, Google Sheets punya limit cell
-    try {
-      const response = await fetch(API_URL, {
-        method: "POST",
-        body: JSON.stringify({ 
-          action: "RECORD_ATTENDANCE", 
-          payload: attendanceData 
-        })
-      });
-      return await response.json();
-    } catch (error) {
-      console.error("Attendance Error", error);
-      return null;
-    }
+    return postRequest({ action: "RECORD_ATTENDANCE", payload: attendanceData });
   },
-
-  // Ambil Riwayat
   getHistory: async (userId: string) => {
-    try {
-      const response = await fetch(API_URL, {
-        method: "POST", // Apps Script doPost menangani semua request
-        body: JSON.stringify({ action: "GET_HISTORY", userId })
-      });
-      return await response.json();
-    } catch (error) {
-      return [];
-    }
+    return postRequest({ action: "GET_HISTORY", userId });
+  },
+  recordLeaveRequest: async (leaveData: LeaveRequestData) => {
+    return postRequest({ action: "RECORD_LEAVE", payload: leaveData });
+  },
+  changePassword: async (userId: string, currentPass: string, newPass: string) => {
+    return postRequest({ action: "CHANGE_PASSWORD", payload: { userId, currentPass, newPass } });
+  },
+  getAllData: async () => {
+    return postRequest({ action: "GET_ALL_DATA" });
+  },
+  updateRequestStatus: async (id: string, actionType: 'LEAVE' | 'ATTENDANCE', status: string, adminNotes: string) => {
+     return postRequest({ 
+       action: "UPDATE_STATUS", 
+       payload: { id, type: actionType, status, notes: adminNotes } 
+     });
+  },
+  manageUser: async (actionType: 'CREATE' | 'UPDATE' | 'DELETE', userData: any) => {
+    return postRequest({ action: "MANAGE_USER", payload: { type: actionType, user: userData } });
+  },
+  managePerformanceRecord: async (actionType: 'CREATE', recordData: PerformanceRecord) => {
+    return postRequest({ action: "MANAGE_PERFORMANCE_RECORD", payload: { type: actionType, record: recordData } });
+  },
+  manageAnnouncement: async (actionType: 'CREATE' | 'DELETE', annData: Announcement | { id: string }) => {
+    return postRequest({ action: "MANAGE_ANNOUNCEMENT", payload: { type: actionType, announcement: annData } });
   }
 };

@@ -8,7 +8,7 @@ import {
   BadgeCheck, History, Filter, Search
 } from 'lucide-react';
 import { User, LeaveStatus, LeaveRequestData, UserRole } from '../types';
-import { syncToCloud } from '../services/sheetService';
+import { apiService } from '../services/api';
 import { Link } from 'react-router-dom';
 
 const SPECIAL_LEAVE_TYPES = [
@@ -143,10 +143,24 @@ const LeaveRequest: React.FC<{ user: User }> = ({ user }) => {
     try {
       const all = JSON.parse(localStorage.getItem('ypib_all_leave_requests') || '[]');
       localStorage.setItem('ypib_all_leave_requests', JSON.stringify([newRequest, ...all]));
-      await syncToCloud('LEAVE_REQUEST', newRequest);
-      setLoading(false); setSubmitted(true); setReason(''); setStartDate(''); setEndDate(''); clearSignature();
-      setTimeout(() => setSubmitted(false), 3000);
-    } catch(e) { setLoading(false); }
+      
+      const result = await apiService.recordLeaveRequest(newRequest);
+
+      if (result && result.status === 'SUCCESS') {
+        setLoading(false);
+        setSubmitted(true);
+        // Clear form
+        setReason(''); setStartDate(''); setEndDate(''); clearSignature(); setAttachmentBase64(null); setAttachmentName(''); setSubType('');
+        setTimeout(() => setSubmitted(false), 3000);
+      } else {
+        setLoading(false);
+        alert(`Gagal mengirim pengajuan: ${result?.message || 'Error tidak diketahui'}. Data disimpan lokal.`);
+        // Keep local data if API fails, but inform user.
+      }
+    } catch(e) {
+      setLoading(false);
+      alert("Gagal terhubung ke server. Pengajuan hanya tersimpan di perangkat ini.");
+    }
   };
 
   return (

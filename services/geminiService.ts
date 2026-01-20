@@ -5,16 +5,14 @@ export const getAIResponse = async (prompt: string) => {
   try {
     const ai = new GoogleGenAI({ apiKey: process.env.API_KEY });
     const response = await ai.models.generateContent({
-      model: "gemini-3-flash-preview",
+      model: 'gemini-3-flash-preview',
       contents: prompt,
       config: {
-        systemInstruction: "Anda adalah asisten cerdas untuk SDM Universitas YPIB Majalengka. Tugas Anda adalah membantu karyawan dengan informasi kebijakan kampus, panduan absensi, dan bantuan pengajuan cuti. Berikan jawaban yang sopan, profesional, dan ringkas dalam Bahasa Indonesia. Jika ditanya tentang lokasi, Kampus YPIB berada di Majalengka.",
-        temperature: 0.7,
+        systemInstruction: "Anda adalah asisten cerdas SDM Universitas YPIB Majalengka. Bantu karyawan dengan informasi kebijakan kampus, panduan absensi, dan bantuan pengajuan cuti secara profesional dan ringkas. Berikan jawaban dalam Bahasa Indonesia yang sopan.",
       },
     });
-
-    // FIX: response.text is a property, not a method. Access it directly.
-    return response.text || "Maaf, asisten AI sedang dalam pemeliharaan. Silakan coba beberapa saat lagi.";
+    // Menggunakan properti .text (bukan fungsi .text())
+    return response.text || "Maaf, asisten sedang sibuk. Silakan coba lagi nanti.";
   } catch (error) {
     console.error("Gemini API Error:", error);
     return "Terjadi gangguan koneksi dengan asisten AI. Mohon hubungi admin IT YPIB.";
